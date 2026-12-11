@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>World Event Model (WEM) | Learning Unpredictability</title>
+    <meta
+      name="description"
+      content="World Event Model learns unpredictability from unlabeled videos for online event segmentation, spatial event localization, and VLM visual token compression."
+    />
+    <meta
+      name="keywords"
+      content="World Event Model, WEM, event segmentation, GEBD, world model, visual token compression, streaming video understanding"
+    />
+    <meta name="author" content="Weiyang Xu, Zhongtian Sun, Yifei Zhang, Yilin Zhang, Kenji Hashimoto">
+    <meta name="citation_author" content="Weiyang Xu">
+    <meta name="citation_author" content="Zhongtian Sun">
+    <meta name="citation_author" content="Yifei Zhang">
+    <meta name="citation_author" content="Yilin Zhang">
+    <meta name="citation_author" content="Kenji Hashimoto">
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="World Event Model: Learning Unpredictability"
+    />
+    <meta
+      property="og:description"
+      content="One self-supervised model. Online event boundaries, spatial localization, and visual token compression."
+    />
+    <meta property="og:image" content="static/images/wem/qualitative.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="World Event Model: Learning Unpredictability"
+    />
+    <meta
+      name="twitter:description"
+      content="Learning when and where events happen, from the unpredictability of a world model."
+    />
+    <meta name="twitter:image" content="static/images/wem/qualitative.webp" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="static/images/wem/favicon.svg"
+    />
+    <link rel="stylesheet" href="static/css/bulma.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="static/css/index.css?v=20261127-streamingtom">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&amp;family=Noto+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+    <script defer src="static/js/fontawesome.all.min.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ScholarlyArticle",
+        "headline": "World Event Model: Learning Unpredictability for Online Event Segmentation and VLM Visual Token Compression",
+        "description": "A self-supervised world event model for online, patch-wise event segmentation and visual token compression.",
+        "keywords": [
+                "event segmentation",
+                "world models",
+                "visual token compression",
+                "streaming video"
+        ],
+        "author": [
+                {
+                        "@type": "Person",
+                        "name": "Weiyang Xu",
+                        "url": "https://openreview.net/profile?id=~Xu_Weiyang1",
+                        "affiliation": {
+                                "@type": "Organization",
+                                "name": "Waseda University",
+                                "url": "http://www.waseda.jp/"
+                        }
+                },
+                {
+                        "@type": "Person",
+                        "name": "Zhongtian Sun",
+                        "url": "https://openreview.net/profile?id=~Sun_Zhongtian1",
+                        "affiliation": {
+                                "@type": "Organization",
+                                "name": "Waseda University",
+                                "url": "http://www.waseda.jp/"
+                        }
+                },
+                {
+                        "@type": "Person",
+                        "name": "Yifei Zhang",
+                        "url": "https://openreview.net/profile?id=~Yifei_Zhang40",
+                        "affiliation": {
+                                "@type": "Organization",
+                                "name": "Waseda University",
+                                "url": "http://www.waseda.jp/"
+                        }
+                },
+                {
+                        "@type": "Person",
+                        "name": "Yilin Zhang",
+                        "url": "https://openreview.net/profile?id=~Yilin_Zhang30",
+                        "affiliation": {
+                                "@type": "Organization",
+                                "name": "Waseda University",
+                                "url": "http://www.waseda.jp/"
+                        }
+                },
+                {
+                        "@type": "Person",
+                        "name": "Kenji Hashimoto",
+                        "url": "https://openreview.net/profile?id=~Kenji_Hashimoto2",
+                        "affiliation": {
+                                "@type": "Organization",
+                                "name": "Waseda University",
+                                "url": "http://www.waseda.jp/"
+                        }
+                }
+        ]
+}
+    </script>
+  </head>
+
+<body>
+  <nav class="navbar project-navbar" aria-label="Main navigation">
+    <div class="navbar-menu is-active">
+      <div class="navbar-start navbar-centered">
+        <a class="navbar-item" href="#main-content" aria-label="Back to title"><span class="icon"><i class="fas fa-home" aria-hidden="true"></i></span></a>
+        <a class="navbar-item" href="#abstract">Abstract</a>
+        <a class="navbar-item" href="#method">Method</a>
+        <a class="navbar-item" href="#results">Results</a>
+        <a class="navbar-item" href="#compression">Compression</a>
+        <a class="navbar-item" href="#qualitative">Qualitative</a>
+        <a class="navbar-item" href="#BibTeX">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+  <main id="main-content">
+  <section class="hero publication-header">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-2 publication-title">World Event Model</h1>
+            <p class="subtitle publication-subtitle">Learning Unpredictability for Online Event Segmentation<br>and VLM Visual Token Compression</p>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://openreview.net/profile?id=~Xu_Weiyang1" target="_blank" rel="noopener noreferrer">Weiyang Xu</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://openreview.net/profile?id=~Sun_Zhongtian1" target="_blank" rel="noopener noreferrer">Zhongtian Sun</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://openreview.net/profile?id=~Yifei_Zhang40" target="_blank" rel="noopener noreferrer">Yifei Zhang</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://openreview.net/profile?id=~Yilin_Zhang30" target="_blank" rel="noopener noreferrer">Yilin Zhang</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://openreview.net/profile?id=~Kenji_Hashimoto2" target="_blank" rel="noopener noreferrer">Kenji Hashimoto</a><sup>1</sup></span>
+            </div>
+            <div class="is-size-5 publication-authors affiliation-block"><span><sup>1</sup>Waseda University (<a href="http://www.waseda.jp/" target="_blank" rel="noopener noreferrer">www.waseda.jp</a>)</span></div>
+            <div class="logo-row institution-logos">
+              <a class="institution-logo-link" href="http://www.waseda.jp/" target="_blank" rel="noopener noreferrer"><img class="ips-logo" src="static/images/wem/waseda-ips.png" width="640" height="320" alt="Waseda University Graduate School of Information, Production and Systems"></a>
+              <span class="mrp-logo"><img src="static/images/wem/mrp-laboratory-white.png" width="2170" height="725" alt="MRP Mobile Robotics Platform Laboratory"></span>
+            </div>
+            <div class="publication-links">
+              <span class="link-block"><button class="external-link button is-normal is-rounded is-dark" disabled><span class="icon"><i class="fas fa-file-pdf" aria-hidden="true"></i></span><span>Paper</span></button></span>
+              <span class="link-block"><button class="external-link button is-normal is-rounded is-dark" disabled><span class="icon"><i class="fab fa-github" aria-hidden="true"></i></span><span>Code</span></button></span>
+            </div>
+            <p class="is-size-7 has-text-grey resource-status">Paper and code coming soon.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="hero teaser">
+    <div class="container is-max-desktop"><div class="hero-body">
+      <video class="teaser-video" id="main-video" width="1280" height="720" autoplay controls muted loop playsinline preload="metadata" poster="static/images/wem/video-poster.jpg" aria-label="World Event Model demonstration" aria-describedby="teaser-caption">
+        <source src="static/videos/wem-teaser.mp4" type="video/mp4">
+        Your browser does not support embedded video. <a href="static/videos/wem-teaser.mp4">Download the WEM demonstration</a>.
+      </video>
+      <div class="content has-text-justified teaser-caption" id="teaser-caption"><p><strong>World Event Model (WEM)</strong> learns unpredictability to identify when and where events happen, producing spatially resolved, per-patch event scores. The same self-supervised weights transfer across scenes and tasks without fine-tuning.</p></div>
+    </div></div>
+  </section>
+  <section class="section" id="abstract">
+    <div class="container is-max-desktop"><div class="columns is-centered has-text-centered"><div class="column is-four-fifths">
+      <h2 class="title is-3">Abstract</h2><div class="content has-text-justified">
+          <p>
+            Segmenting discrete events is a fundamental ability for perceiving
+            and understanding the world. However, endowing neural networks with
+            a similar capacity for natural event detection remains a significant
+            challenge. We propose the World Event Model (WEM), which uses the
+            unpredictability of a world model as an event signal and jointly
+            trains an event evaluator operating in latent space.
+          </p>
+          <p>
+            Trained once through self-supervision on a heterogeneous video
+            dataset, WEM performs online, patch-wise event segmentation,
+            identifying both the timing and spatial location of events. With the
+            same weights and no task-specific training, WEM outperforms the
+            supervised online methods compared in the paper on generic event
+            boundary detection, and outperforms the compared baselines on event
+            localization. As a token selection signal for streaming video
+            question answering, it achieves accuracy comparable to prior methods
+            while maintaining the smallest reported KV cache among the compared
+            methods. The code will be made publicly available.
+          </p>
+        </div>
+    </div></div></div>
+  </section>
+  <section class="section" id="method">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method Overview</h2>
+      <figure><a href="static/images/wem/architecture.webp" target="_blank" rel="noopener noreferrer" aria-label="View full-size WEM architecture"><img class="paper-image" src="static/images/wem/architecture.webp" width="1902" height="922" loading="lazy" alt="A frozen DINOv2 encoder feeds a latent predictor and an event evaluator. Prediction errors supervise the evaluator, which weights the predictor loss."></a></figure>
+      <div class="content has-text-justified">
+        <p>WEM consists of a <strong>frozen visual encoder</strong>, a <strong>latent predictor</strong>, and an <strong>event evaluator</strong>. The encoder maps each frame to semantic patch tokens. Given three past frames, the predictor forecasts the current frame’s features, while the evaluator estimates per-token unpredictability from the context and current observation.</p>
+        <p>During joint training, prediction errors supervise the evaluator, and evaluator scores down-weight unpredictable regions in the predictor’s loss. At inference, only the encoder and evaluator are retained, producing online, patch-wise event scores without access to future frames.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="results">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Experimental Results</h2>
+      <div class="content"><p>WEM is trained once on heterogeneous unlabeled videos. The same weights are evaluated on event boundary detection, event localization, and streaming video question answering, without task-specific fine-tuning.</p>
+<h3 class="title is-4 has-text-centered">Detecting when an event begins</h3><p>
+              Online generic event boundary detection on Kinetics-GEBD
+              (validation). WEM detects boundaries without event annotations.
+            </p>
+<div class="table-container"><table class="table is-fullwidth">
+
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">Backbone</th>
+                  <th scope="col">Boundary labels</th>
+                  <th scope="col">F1@0.05 ↑</th>
+                  <th scope="col">Avg F1 ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">TeSTra-BC</th>
+                  <td>ResNet-50</td>
+                  <td>Yes</td>
+                  <td>0.438</td>
+                  <td>0.557</td>
+                </tr>
+                <tr>
+                  <th scope="row">OadTR-BC</th>
+                  <td>ResNet-50</td>
+                  <td>Yes</td>
+                  <td>0.474</td>
+                  <td>0.558</td>
+                </tr>
+                <tr>
+                  <th scope="row">Sim-On-BC</th>
+                  <td>ResNet-50</td>
+                  <td>Yes</td>
+                  <td>0.461</td>
+                  <td>0.618</td>
+                </tr>
+                <tr>
+                  <th scope="row">MiniROAD-BC</th>
+                  <td>ResNet-50</td>
+                  <td>Yes</td>
+                  <td>0.569</td>
+                  <td>0.681</td>
+                </tr>
+                <tr>
+                  <th scope="row">ESTimator</th>
+                  <td>ResNet-50</td>
+                  <td>Yes</td>
+                  <td>0.620</td>
+                  <td>0.748</td>
+                </tr>
+                <tr class="wem-row">
+                  <th scope="row">WEM (ours)</th>
+                  <td>DINOv2-L</td>
+                  <td>No</td>
+                  <td>0.695 <small>± 0.003</small></td>
+                  <td><strong>0.839</strong> <small>± 0.007</small></td>
+                </tr>
+                <tr class="wem-row">
+                  <th scope="row">WEM (ResNet variant)</th>
+                  <td>ResNet-50</td>
+                  <td>No</td>
+                  <td><strong>0.706</strong></td>
+                  <td>0.821</td>
+                </tr>
+              </tbody>
+            </table></div>
+<p class="is-size-7 has-text-grey">
+            Source: main paper, Table “Generic event boundary detection.” DINOv2
+            results are mean ± standard deviation over three seeds. Average F1
+            uses relative distance thresholds 0.05–0.50. Offline methods are
+            omitted to keep the comparison online.
+          </p>
+<h3 class="title is-4 has-text-centered">Locating where an event happens</h3><p>
+              Action-start localization on MultiSports (validation). The event
+              actor is compared with other people in the same frame.
+            </p>
+<div class="table-container"><table class="table is-fullwidth">
+
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">AUC ↑</th>
+                  <th scope="col">AUC-c ↑</th>
+                  <th scope="col">Top-1 ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Center prior</th>
+                  <td>0.685</td>
+                  <td>0.007</td>
+                  <td>0.224</td>
+                </tr>
+                <tr>
+                  <th scope="row">DINOv2 attention</th>
+                  <td>0.704</td>
+                  <td>0.507</td>
+                  <td>0.240</td>
+                </tr>
+                <tr>
+                  <th scope="row">Frame difference</th>
+                  <td>0.603</td>
+                  <td>0.554</td>
+                  <td>0.177</td>
+                </tr>
+                <tr>
+                  <th scope="row">Optical flow</th>
+                  <td>0.583</td>
+                  <td>0.574</td>
+                  <td>0.194</td>
+                </tr>
+                <tr>
+                  <th scope="row">DINOv2 difference</th>
+                  <td>0.660</td>
+                  <td>0.620</td>
+                  <td>0.193</td>
+                </tr>
+                <tr class="wem-row">
+                  <th scope="row">WEM (ours)</th>
+                  <td><strong>0.761</strong> <small>± 0.003</small></td>
+                  <td><strong>0.635</strong> <small>± 0.023</small></td>
+                  <td><strong>0.294</strong> <small>± 0.005</small></td>
+                </tr>
+              </tbody>
+            </table></div>
+<p class="is-size-7 has-text-grey">
+            Source: main paper, Table “Event localization of action starts on
+            MultiSports.” WEM: mean ± standard deviation over three seeds. AUC-c
+            restricts distractors to those closer to the frame center than the
+            actor. Top-1 chance: 0.111.
+          </p>
+<h3 class="title is-4 has-text-centered">Remembering the tokens that matter</h3><p>
+              Streaming video QA with the question unknown during encoding. WEM
+              retains 49 of 196 visual tokens per frame, then quantizes the
+              stored KV cache to 4 bits.
+            </p>
+<div class="table-container"><table class="table is-fullwidth">
+
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">KV cache (%) ↓</th>
+                  <th scope="col">MLVU ↑</th>
+                  <th scope="col">Video-MME ↑</th>
+                  <th scope="col">Video-MME long ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">ReKV</th>
+                  <td>100.0</td>
+                  <td>68.5</td>
+                  <td>57.7</td>
+                  <td>47.3</td>
+                </tr>
+                <tr>
+                  <th scope="row">VisionZip</th>
+                  <td>25.0</td>
+                  <td>63.2</td>
+                  <td>51.6</td>
+                  <td>43.4</td>
+                </tr>
+                <tr>
+                  <th scope="row">VidCom2</th>
+                  <td>25.0</td>
+                  <td>67.1</td>
+                  <td>56.8</td>
+                  <td>46.6</td>
+                </tr>
+                <tr>
+                  <th scope="row">STC-Pruner</th>
+                  <td>25.0</td>
+                  <td>67.6</td>
+                  <td>57.1</td>
+                  <td>46.3</td>
+                </tr>
+                <tr>
+                  <th scope="row">StreamMem</th>
+                  <td>Not reported</td>
+                  <td>66.9</td>
+                  <td>59.4</td>
+                  <td>50.1</td>
+                </tr>
+                <tr>
+                  <th scope="row">StreamingTOM</th>
+                  <td>6.40</td>
+                  <td>67.9</td>
+                  <td><strong>59.9</strong></td>
+                  <td><strong>50.6</strong></td>
+                </tr>
+                <tr class="wem-row">
+                  <th scope="row">WEM (ours)</th>
+                  <td><strong>6.25</strong></td>
+                  <td><strong>68.8</strong></td>
+                  <td>57.4</td>
+                  <td>50.1</td>
+                </tr>
+              </tbody>
+            </table></div>
+<p class="is-size-7 has-text-grey">
+            Source: main paper, Table “Streaming VQA comparison” (selected
+            training-free methods). All use LLaVA-OneVision-7B. KV cache is
+            relative to storing all 196 tokens per frame in FP16; frame rates
+            follow each method’s reported protocol. WEM results are averaged
+            over three seeds. Video-MME is evaluated without subtitles.
+          </p><p>
+            WEM scores highest on MLVU among the compared streaming methods. On
+            Video-MME, it retains 99.5% of ReKV’s overall accuracy, while
+            trailing StreamingTOM.
+          </p>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="compression">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Visual Token Compression</h2>
+      <div class="columns is-centered"><div class="column is-four-fifths">
+        <a href="static/images/wem/compression.webp" target="_blank" rel="noopener noreferrer" aria-label="View full-size token compression pipeline"><img class="paper-image" src="static/images/wem/compression.webp" width="1419" height="1071" loading="lazy" alt="WEM selects event tokens before the question is known, stores their KV cache, and retrieves relevant frames for question answering."></a>
+        <div class="content has-text-justified"><p>WEM selects tokens as each frame arrives, before the question is known. ReKV stores the selected tokens’ KV cache and retrieves relevant frames when a question arrives. Retaining 49 of 196 visual tokens per frame (25%) and quantizing the stored KV cache to 4 bits reduces storage to <strong>6.25%</strong> of ReKV’s full-token FP16 cache.</p></div>
+      </div></div>
+    </div>
+  </section>
+  <section class="section" id="qualitative">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Qualitative Results</h2>
+      <figure><a href="static/images/wem/qualitative.webp" target="_blank" rel="noopener noreferrer" aria-label="View full-size qualitative results"><img class="paper-image" src="static/images/wem/qualitative.webp" width="1606" height="1057" loading="lazy" alt="Three WEM event-perception examples: a character climbing, a person walking, and a robot dog falling. Each sequence pairs input frames with spatial event scores."></a></figure>
+      <div class="content has-text-justified figure-caption">
+        <p><strong>Event perception across scenes.</strong> In each group, the top row shows input frames and the bottom row shows per-patch event scores. During climbing, activation concentrates on the character initiating the action despite camera motion. During regular street walking, activation decreases as motion becomes predictable. When the robot falls, scores rise on its torso and legs. All three scenes use the same self-supervised weights without scene-specific fine-tuning.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content"><h2 class="title is-3 has-text-centered">BibTeX</h2><p class="has-text-centered">Citation details will be added when the paper is publicly available.</p></div>
+  </section>
+  </main>
+  <footer class="footer attribution-footer">
+    <div class="container is-max-desktop has-text-centered is-size-7">
+      <p>Website adapted from <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener noreferrer">Academic Project Page Template</a> and <a href="https://nerfies.github.io/" target="_blank" rel="noopener noreferrer">Nerfies</a>. Website template: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

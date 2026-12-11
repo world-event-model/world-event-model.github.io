@@ -1,0 +1,226 @@
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+/* ── Typography ─────────────────────────────── */
+.publication-title,
+.publication-authors {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+/* ── Venue badge ─────────────────────────────── */
+.venue-badge {
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+.badge-cvpr {
+  background-color: #1a73e8;
+  color: white;
+  padding: 4px 14px;
+  border-radius: 4px;
+  font-family: 'Google Sans', sans-serif;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+/* ── Affiliations & corresponding author ─────── */
+.affiliation-block span {
+  margin: 0 6px;
+}
+
+.corresponding-author {
+  font-size: 15px;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+
+/* ── Logos ───────────────────────────────────── */
+.logo-row {
+  margin-top: 8px;
+}
+
+.inst-logo {
+  height: 72px;
+  object-fit: contain;
+}
+.institution-logos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+.institution-logo-link {
+  display: block;
+  flex: 0 1 160px;
+  min-width: 0;
+}
+.ips-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mrp-logo {
+  display: block;
+  flex: 0 1 360px;
+  width: 360px;
+  min-width: 0;
+  aspect-ratio: 1084 / 130;
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+}
+.mrp-logo img {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  transform: translateY(-51.25%);
+  filter: contrast(1.05);
+}
+
+.lab-logo {
+  height: 72px;
+  object-fit: contain;
+}
+
+/* ── Navbar ──────────────────────────────────── */
+
+.navbar-centered {
+  flex-grow: 1;
+  justify-content: center;
+  display: flex;
+}
+
+/* ── Links / Buttons ─────────────────────────── */
+.link-block a {
+  margin: 4px;
+}
+
+/* ── Teaser ──────────────────────────────────── */
+.teaser .hero-body {
+  padding-top: 0;
+  padding-bottom: 3rem;
+  font-family: 'Google Sans', sans-serif;
+}
+
+.teaser-image {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.teaser-image img {
+  max-height: 320px;
+  width: auto;
+  margin: 0 auto;
+}
+
+/* ── Method ──────────────────────────────────── */
+.method-caption {
+  margin-top: 20px;
+}
+
+.method-subsection {
+  margin-top: 40px;
+}
+
+/* ── Results ─────────────────────────────────── */
+.results-block {
+  margin-top: 30px;
+}
+
+.result-caption {
+  margin-top: 20px;
+}
+
+
+/* WEM content adaptations; base typography and colors match StreamingTOM. */
+.publication-subtitle {
+  font-family: 'Google Sans', sans-serif;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  line-height: 1.4;
+  margin-top: 0 !important;
+  margin-bottom: 1.5rem;
+  white-space: normal;
+}
+.publication-links {
+  margin-top: 1.5rem;
+}
+.publication-links .button {
+  font-family: inherit;
+}
+.link-block button {
+  margin: 4px;
+}
+.publication-links .button[disabled] {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.resource-status {
+  margin-top: 0.5rem;
+}
+.teaser-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+}
+.teaser-caption,
+.figure-caption {
+  margin-top: 20px;
+}
+.paper-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 20px;
+}
+#results .content > h3 {
+  margin-top: 30px;
+}
+#results .table {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+#results .table .wem-row {
+  font-weight: 700;
+}
+#compression .column {
+  width: 100%;
+  flex: none;
+}
+#compression .paper-image {
+  width: 75%;
+}
+.attribution-footer {
+  background-color: #ffffff;
+  padding: 1.5rem;
+}
+@media screen and (max-width: 768px) {
+  .navbar-centered {
+    flex-wrap: wrap;
+  }
+  .navbar-centered .navbar-item {
+    font-size: 0.8rem;
+    padding: 0.5rem;
+  }
+  .publication-subtitle {
+    white-space: normal;
+  }
+}
